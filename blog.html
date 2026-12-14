@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="logo/logo.png" type="image/png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Jacob Trock's blog — a folder of AbiWord documents." />
+    <title>Blog - Jacob Trock's Site</title>
+    <script>
+      (() => {
+        let last = 0;
+        const spawn = (e) => {
+          const now = Date.now();
+          if (now - last < 35 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          last = now;
+          const p = e.touches ? e.touches[0] : e;
+          if (!p || !document.body) return;
+          const el = document.createElement("i");
+          el.className = "pepper";
+          el.style.left = p.clientX + "px";
+          el.style.top = p.clientY + "px";
+          el.onanimationend = () => el.remove();
+          document.body.appendChild(el);
+        };
+        ["pointerdown", "pointermove", "touchmove"].forEach((ev) =>
+          window.addEventListener(ev, spawn, { passive: true })
+        );
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.14.0/devicon.min.css"
+      defer
+    />
+    <link
+      rel="stylesheet"
+      href="main.css?v=18"
+    />
+  </head>
+  <body>
+    <header class="header">
+      <a href="./index.html"><img src="logo/logo.svg" class="header-logo" alt="Home" /></a>
+      <a href="./fun.html">Fun</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./resume.html">Resume</a>
+    </header>
+
+    <main class="content">
+      <div class="profile-card" data-title="Info">
+        <div class="logo">
+          <img src="logo/jake.svg" class="profile-logo" alt="Logo" />
+        </div>
+        <h2 class="tagline">Jacob Trock</h2>
+        <p>Stewarding the Software and Model lifecycle.</p>
+        <div class="social-links">
+          <a
+            class="social-link swaying-text devicon-github-original"
+            href="https://github.com/jaketrock"
+          ></a>
+          <a
+            class="social-link swaying-text devicon-linkedin-plain"
+            href="https://www.linkedin.com/in/jake-trock/"
+          ></a>
+        </div>
+        <hr />
+      </div>
+
+      <div class="body-card blog-card" data-title="Blog">
+        <a href="#folder" class="beos-tab-button abi-back-btn">← back</a>
+
+        <div class="abi-folder" id="folder">
+          <div class="abi-folder-bar">
+            <span>/boot/home/blog</span>
+            <span>4 items</span>
+          </div>
+          <div class="abi-folder-grid">
+            <a href="#whats-on-my-desk" class="abi-file">what's on my desk?.abw</a>
+            <!-- <a href="#burningbridge" class="abi-file">burningbridge.abw</a> -->
+            <a href="#music-enjoyed" class="abi-file">music-enjoyed.abw</a>
+            <a href="#carpentry-and-metalwork" class="abi-file">carpentry-and-metalwork.abw</a>
+            <a href="#photography" class="abi-file">photography.abw</a>
+          </div>
+        </div>
+
+        <div class="abi-window">
+          <div class="abi-menubar">
+            <span><u>F</u>ile</span>
+            <span><u>E</u>dit</span>
+            <span><u>V</u>iew</span>
+            <span><u>I</u>nsert</span>
+            <span>F<u>o</u>rmat</span>
+            <span><u>T</u>ools</span>
+            <span><u>H</u>elp</span>
+          </div>
+          <div class="abi-toolbar">
+            <span class="abi-select">Normal</span>
+            <span class="abi-select">Times New Roman</span>
+            <span class="abi-select">12</span>
+            <span class="abi-btn"><b>B</b></span>
+            <span class="abi-btn"><i>I</i></span>
+            <span class="abi-btn"><u>U</u></span>
+          </div>
+          <div class="abi-ruler" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+          </div>
+          <div class="abi-canvas">
+            <iframe
+              id="whats-on-my-desk"
+              src="blog/whats-on-my-desk/index.html"
+              class="abi-frame"
+              loading="lazy"
+              title="what's on my desk?"
+            ></iframe>
+            <!-- <iframe
+              id="burningbridge"
+              src="blog/burningbridge/index.html"
+              class="abi-frame"
+              loading="lazy"
+              title="burningbridge"
+            ></iframe> -->
+            <iframe
+              id="music-enjoyed"
+              src="blog/music-enjoyed/index.html"
+              class="abi-frame"
+              loading="lazy"
+              title="music-enjoyed"
+            ></iframe>
+            <iframe
+              id="carpentry-and-metalwork"
+              src="blog/carpentry-and-metalwork/index.html"
+              class="abi-frame"
+              loading="lazy"
+              title="carpentry-and-metalwork"
+            ></iframe>
+            <iframe
+              id="photography"
+              src="blog/photography/index.html"
+              class="abi-frame"
+              loading="lazy"
+              title="photography"
+            ></iframe>
+          </div>
+          <div class="abi-statusbar">
+            <span>Page 1 / 1</span>
+            <span>abiword 2.8 — UTF-8</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      © <span id="current-year"></span>
+      <a href="#" class="nav-link">Jacob Trock</a>
+    </footer>
+    <script>
+      const currentYear = new Date().getFullYear();
+      document.getElementById("current-year").textContent = currentYear;
+    </script>
+  </body>
+</html>

@@ -441,3 +441,265 @@ div.desc {
     animation: none;
   }
 }
+
+.blog-card {
+  padding: 0.65em;
+}
+
+.abi-back-btn {
+  background: linear-gradient(180deg, #ffe34d 0%, #ffcc00 55%, #e0ad00 100%);
+  box-shadow:
+    inset 1px 1px 0 #fff9a6,
+    inset -1px 0 0 #b38600;
+}
+
+.abi-back-btn,
+.abi-window,
+.abi-frame {
+  display: none;
+}
+
+.blog-card:has(.abi-frame:target) .abi-folder {
+  display: none;
+}
+
+.blog-card:has(.abi-frame:target) .abi-back-btn,
+.blog-card:has(.abi-frame:target) .abi-window,
+.abi-frame:target {
+  display: block;
+}
+
+.abi-folder {
+  background-color: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+
+.abi-folder-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: #ececec;
+  border-bottom: 1px solid #b0b0b0;
+  font-family: sans-serif;
+  font-size: 11px;
+  color: #333333;
+}
+
+.abi-folder-grid {
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.abi-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 112px;
+  padding: 8px 6px;
+  text-decoration: none;
+  color: #000000;
+  border: 1px dotted transparent;
+  text-align: center;
+  font-family: sans-serif;
+  font-size: 12px;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.abi-file::before {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 56px;
+  margin-bottom: 6px;
+  background: url("logo/abi-doc.svg") center / contain no-repeat;
+}
+
+.abi-file:hover,
+.abi-file:focus {
+  background-color: #dbeafe;
+  border-color: #1f6fb2;
+}
+
+.abi-window {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  background-color: #d6d6d6;
+  font-family: sans-serif;
+}
+
+.abi-menubar {
+  display: flex;
+  gap: 12px;
+  padding: 3px 8px;
+  font-size: 11px;
+  background-color: #e4e4e4;
+  border-bottom: 1px solid #999999;
+}
+
+.abi-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background-color: #dcdcdc;
+  border-bottom: 1px solid #999999;
+  font-size: 11px;
+}
+
+.abi-select {
+  background: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  padding: 1px 6px;
+}
+
+.abi-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #e4e4e4;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+
+.abi-ruler {
+  display: flex;
+  justify-content: space-around;
+  background: #ffffff;
+  border-bottom: 1px solid #808080;
+  font-size: 9px;
+  color: #555555;
+  padding: 1px 20px;
+}
+
+.abi-canvas {
+  background-color: #8e8e8e;
+  padding: 14px;
+}
+
+.abi-frame {
+  width: 100%;
+  height: 68vh;
+  background-color: #ffffff;
+  border: 1px solid #000000;
+  box-shadow: 2px 2px 0 #444444;
+  box-sizing: border-box;
+}
+
+.abi-statusbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 8px;
+  font-size: 11px;
+  background-color: #dcdcdc;
+  border-top: 1px solid #ffffff;
+  color: #333333;
+}
+
+body:has(.abi-doc-title),
+.abi-page {
+  background: #ffffff;
+  color: #111111;
+  padding: 22px 26px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.abi-doc-title {
+  margin: 0 0 12px;
+  font-size: 1.35rem;
+  border-bottom: 1px solid #cccccc;
+  padding-bottom: 6px;
+}
+
+.abi-figure {
+  margin: 12px auto 16px;
+  padding: 10px;
+  background: #f7f7f7;
+  border: 1px solid #cccccc;
+  text-align: center;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+img,
+.abi-page img {
+  max-width: 100%;
+  height: auto;
+}
+
+.abi-figure img {
+  display: block;
+  margin: 0 auto 6px;
+}
+
+.abi-test-image {
+  width: 120px;
+}
+
+.abi-figure figcaption {
+  font-family: monospace;
+  font-size: 11px;
+  color: #555555;
+}
+
+table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 12px;
+}
+
+th,
+td {
+  border: 1px solid #cccccc;
+  padding: 5px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f2f2f2;
+}
+
+pre {
+  background: #f5f5f5;
+  border: 1px solid #cccccc;
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+code {
+  font-family: monospace;
+  font-size: 0.92em;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #dddddd;
+  margin: 18px 0;
+}
