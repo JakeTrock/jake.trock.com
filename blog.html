@@ -71,15 +71,9 @@
         <div class="abi-folder" id="folder">
           <div class="abi-folder-bar">
             <span>/boot/home/blog</span>
-            <span>4 items</span>
+            <span id="abi-count"></span>
           </div>
-          <div class="abi-folder-grid">
-            <a href="#whats-on-my-desk" class="abi-file">what's on my desk?.abw</a>
-            <!-- <a href="#burningbridge" class="abi-file">burningbridge.abw</a> -->
-            <a href="#music-enjoyed" class="abi-file">music-enjoyed.abw</a>
-            <a href="#carpentry-and-metalwork" class="abi-file">carpentry-and-metalwork.abw</a>
-            <a href="#photography" class="abi-file">photography.abw</a>
-          </div>
+          <div class="abi-folder-grid" id="abi-grid"></div>
         </div>
 
         <div class="abi-window">
@@ -103,43 +97,7 @@
           <div class="abi-ruler" aria-hidden="true">
             <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
           </div>
-          <div class="abi-canvas">
-            <iframe
-              id="whats-on-my-desk"
-              src="blog/whats-on-my-desk/index.html"
-              class="abi-frame"
-              loading="lazy"
-              title="what's on my desk?"
-            ></iframe>
-            <!-- <iframe
-              id="burningbridge"
-              src="blog/burningbridge/index.html"
-              class="abi-frame"
-              loading="lazy"
-              title="burningbridge"
-            ></iframe> -->
-            <iframe
-              id="music-enjoyed"
-              src="blog/music-enjoyed/index.html"
-              class="abi-frame"
-              loading="lazy"
-              title="music-enjoyed"
-            ></iframe>
-            <iframe
-              id="carpentry-and-metalwork"
-              src="blog/carpentry-and-metalwork/index.html"
-              class="abi-frame"
-              loading="lazy"
-              title="carpentry-and-metalwork"
-            ></iframe>
-            <iframe
-              id="photography"
-              src="blog/photography/index.html"
-              class="abi-frame"
-              loading="lazy"
-              title="photography"
-            ></iframe>
-          </div>
+          <div class="abi-canvas" id="abi-canvas"></div>
           <div class="abi-statusbar">
             <span>Page 1 / 1</span>
             <span>abiword 2.8 — UTF-8</span>
@@ -155,6 +113,45 @@
     <script>
       const currentYear = new Date().getFullYear();
       document.getElementById("current-year").textContent = currentYear;
+
+      (async () => {
+        let folders = [];
+        try {
+          const res = await fetch("blog/");
+          if (res.ok) {
+            const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+            folders = [...doc.querySelectorAll("a")]
+              .map((a) => a.getAttribute("href") || "")
+              .filter((h) => h.endsWith("/") && !h.startsWith("/") && !h.startsWith("."))
+              .map((h) => decodeURIComponent(h.replace(/\/$/, "").split("/").pop()));
+          }
+        } catch {}
+        if (!folders.length) {
+          // shortcut: GitHub Pages disables directory listings, falls back to GitHub contents API
+          const res = await fetch("https://api.github.com/repos/JakeTrock/jake.trock.com/contents/blog");
+          folders = (await res.json()).filter((e) => e.type === "dir").map((e) => e.name);
+        }
+        const grid = document.getElementById("abi-grid");
+        const canvas = document.getElementById("abi-canvas");
+        document.getElementById("abi-count").textContent = `${folders.length} items`;
+        for (const dir of folders) {
+          const label = dir.replaceAll("-", " ");
+          const a = document.createElement("a");
+          a.href = `#${dir}`;
+          a.className = "abi-file";
+          a.textContent = `${label}.abw`;
+          grid.appendChild(a);
+
+          const frame = document.createElement("iframe");
+          frame.id = dir;
+          frame.src = `blog/${dir}/index.html`;
+          frame.className = "abi-frame";
+          frame.loading = "lazy";
+          frame.title = label;
+          canvas.appendChild(frame);
+        }
+        if (location.hash) location.replace(location.hash);
+      })();
     </script>
   </body>
 </html>

@@ -1,0 +1,378 @@
+<link rel="stylesheet" href="../../main.css?v=18" />
+<h1 class="abi-doc-title">burningbridge: co-designing USB-C to FireWire 400 PCB with AI</h1>
+
+<ol>
+  <li><a href="#motivation">FireWire.. in 2026?</a></li>
+  <li><a href="#architecture">Why has nobody made a firewire to usb connector so far?</a></li>
+  <li><a href="#mcp-stack">The Harness</a></li>
+  <li><a href="#three-boards">Progression of experiments</a></li>
+  <li><a href="#adversarial-audits">Issues caught by our "Judge" Subagents</a></li>
+  <li><a href="#routing-and-parity">Asymmetric goals bridged by software</a></li>
+  <li><a href="#factory-qa">Computer Vision quality control</a></li>
+  <li><a href="#cost-and-next">Takeaways</a></li>
+</ol>
+
+<figure class="abi-figure">
+  <a href="assets/fig12_board_3d_angled.png" target="_blank" rel="noopener">
+    <img src="assets/fig12_board_3d_angled.png"
+      alt="Headless KiCad 10 raytraced 3D CAD render on the left next to the turnkey-assembled 4-layer burningbridge PCB on the right" />
+  </a>
+  <figcaption>Left: KiCad raytraced render of prototype
+    Right: Rev 1 hardware
+    (<code>J6</code>, <code>J9</code>) to the sculpted 1394a PCB tongues (<code>J1</code>,
+    <code>J2</code>).
+  </figcaption>
+</figure>
+
+<hr />
+
+<section id="motivation">
+  <h2>1. FireWire.. in 2026?</h2>
+
+  <figure class="abi-figure">
+    <img src="assets/270.JPG" style="width: 40%;" alt="hand holding Sony HVR-S270U in fenced entrance to meadow" />
+    <figcaption>Bringing my HVR-S270U to a meadow to tape some videos of dew and fog</figcaption>
+  </figure>
+  <p>I have a <strong>Sony HVR-S270U</strong>—a shoulder-mount professional HDV/DVCAM camcorder, a far more convenient
+    camera than my <strong>DSR-300</strong>, which needed a firewire VTR and tapes to get its video to a computer (Will
+    we ever invent cameras with usb ports? Probably not).</p>
+
+  <p>The HVR-S270U streams lossless MPEG-2 1080i HDV at 25 mbps either to a tape,
+    a tethered device over <strong>FireWire 400</strong> or a
+    (<code>HVR-MRC1</code>) that mounts over <strong>SBP-2</strong> speaking DMA. If you didn't want to shell out $300
+    for the HVR-MRC1, you had to collect adapters that were already niche on release, Thunderbolt 3-to-Thunderbolt 2,
+    then Thunderbolt 2 to FireWire 800, then firewire 800 to firewire 400 (and 400 to 200 if your device was a
+    portable). This was a fragile truce at best, then Apple and Microsoft (understandably) dropped kernel support and
+    this was void. So where does this leave us?</p>
+
+  <p>I had an x61 thinkpad tablet (sadly sold when I left for SF) with a single firewire 200 port. I had to use windows
+    live essentials to rip tapes from the recorder using it, and this was a remarkably complete solution for something
+    that was so ill-discussed by microsoft and treated like pack-in abandonware for family pcs. Knowing that the the
+    MRC-1 is only usable by a limited subset of firewire devices I decided to think more generally. What if the firewire
+    pc could be moved off the host (perhaps a future blog post could be made about how I employed this line of thinking
+    for a potental pci-to-usbc adapter) and into an ARM SBC running a small rtOS that could relay commands to a program
+    on the host. However I determined this was not the correct line of thought, especially with the latencies needed
+    here for multimedia</p>
+
+  <p>What is the simplest way one could effectively bridge that can bridge USB (USB 2.0 High-Speed 480 Mbps is capable
+    of most if not all firewire 400 communication given that it fittingly tops out at 400 Mbit/s)? And how far can I
+    push this prototype to further reverse engineering and usage with software like wireshark? And importantly how can I
+    augment my own abilities, limited perhaps to understand only circuitry of the early 1980s visually to build
+    something more characteristic of the 2010s at the earliest?</p>
+
+  <p>adversarial subagent audits, custom Python geometry scripts, and CAD-aligned computer-vision inspection of the
+    factory's bench photos. It wasn't perfect but there were several takeaways I had during this process about
+    weaknesses the existing industry must get over to enable further agentic growth. Custom software is not enough.
+    Eventually, custom hardware will also broach the zeit. It has come closer but there needs to be more change before
+    the "agentic moment" can truly be had here too.</p>
+</section>
+
+<hr />
+
+<section id="architecture">
+  <h2>2. Why has nobody made a firewire to usb connector so far?</h2>
+
+  <p>At first glance, the question seems tempting; FireWire 400 is slower than USB 2.0 High-Speed
+    (<code>400 &lt; 480 Mbps</code>), it's tempting to wonder why one couldn't divise something like the aforementioned
+    prototype or a simpler passive cable</p>
+
+  <p>This notion is so intuitive there has been a novel cottage industry of firewire cable scams. Some villian got their
+    hands on a cable terminator and some firewire interfaces and decided to unleash nightmares upon our world under
+    prestigious marquees such as "PASOW" and "eqnirk", my opinions on the Amazon shopping experience aside, it is
+    strange how these have not been de-listed yet, these connectors likely wouldn't even work for simple power delivery
+    (e.g. charging an IPod)</p>
+
+  <figure class="abi-figure">
+    <img src="assets/conspiracy_pinboard.jpg" style="width: 40%;"
+      alt="a conspiracy pinboard of various amazon slop fake firewire to usb connectors" />
+    <img src="assets/scamazon.png" style="width: 40%;"
+      alt="live Amazon listing as of Dec 12th 2026 showing various scam firewire to usb adapters" />
+    <figcaption>Why even waste the effort of making these things?</figcaption>
+  </figure>
+
+  <p>To adopt the correct approach, we have to adopt a frame-by-frame mindset:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Stage / Window</th>
+        <th>Latency</th>
+        <th>Consequence for USB-to-1394a Bridging</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ICE40UP5K FPGA Hardware Auto-Ack</strong></td>
+        <td><strong><code>~0.14 µs</code></strong> (7 <code>SCLK</code> ticks)</td>
+        <td>Validates IEEE 1394 CRC-32 at 1 byte/clock (<code>49.152 MHz</code>) and drives <code>0x2D</code>
+          (ack_pending) onto the wire inside IEEE 1394a's <strong><code>~0.4 µs</code></strong> hardware
+          ack deadline.</td>
+      </tr>
+      <tr>
+        <td><strong>Single USB 2.0 HS Microframe</strong></td>
+        <td><strong><code>125 µs</code></strong></td>
+        <td><strong>~300× too slow</strong> to round-trip a hardware acknowledge over USB without an FPGA link layer.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Split-Transaction DMA Response</strong></td>
+        <td><strong><code>~1,200 µs</code> vs. <code>100,000 µs</code> max</strong></td>
+        <td>Once ack_pending (<code>0x2D</code>) is emitted in hardware, IEEE 1394 waits up to
+          <strong><code>100 ms</code> (SPLIT_TIMEOUT)</strong> for userspace to serve 64-bit virtual DMA
+          over USB Bulk (<code>&gt;80×</code> margin).
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Signal Chain</h3>
+
+  <p>The path followed fairly simple. There are two Firewire ports on the board, as the Texas Instruments PHY supports
+    daisy-chaining. While this can be used for multi-device connections, for our purposes this will be more useful for
+    connection snooping. That said, the path is as follows:</p></br>
+
+  <p>Firewire port ↔ Texas instruments PHY↔PHY-link bus ↔ ICE FPGA for high-speed ACK/CRC ↔ CH32V307VCT6 MCU for its
+    USB2 PHY ↔ USB-c port to computer</p></br>
+
+  <p>
+    Timing is instrumental here to achieve the isochronous HDV/DV Video speed of ~25–30 Mbps (which to be fair uses no
+    ACKs but still needs a quick turnaround). Our FPGA timestamps each packet against its 32-bit CYCLE_TIME register at
+    around 24.576 MHz, buffers it in 128K of on-chip SPRAM, to stream it over USB 2.0 HS Bulk. We can buy 100 ms for
+    userspace to respond over USB with the fast-ack from the FPGA, but to achieve all of these minute timings, we need to consider the quality of our parts.
+  </p>
+
+  <h3>BOM revisions before schematic entry</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Subsystem</th>
+        <th>Chosen Part</th>
+        <th>Rejected Part</th>
+        <th>Why?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>FireWire PHY</strong></td>
+        <td>TSB41AB2PAPG4<br />(64-pin HTQFP)</td>
+        <td>1-port TSB41AB1</td>
+        <td>The 2-port chip is cheaper and has over 91,000 units in distributor stock—plus <strong>Port 2 works as a
+            passive hardware repeater and live packet sniffer</strong> even before any FPGA code is loaded.</td>
+      </tr>
+      <tr>
+        <td><strong>Link FPGA</strong></td>
+        <td>ICE40UP5K-SG48ITR<br />(48-pin QFN)</td>
+        <td>ICE40HX1K-TQ144 (0 stock), GW1NR-9C</td>
+        <td>Works with open-source FPGA tools (Yosys and nextpnr), includes 128 KB of built-in RAM, and
+          <strong>boots directly from the microcontroller's internal flash over SPI</strong>—needing <strong>$0 in
+            external flash memory</strong>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>High-Speed USB MCU</strong></td>
+        <td>CH32V307VCT6<br />(100-pin LQFP)</td>
+        <td>CH32H415REU6<br />(60-pin QFN)</td>
+        <td>Reading the CH32H415REU6 datasheet revealed that <strong>neither high-speed SPI clock pin is actually
+            connected on the 60-pin package</strong>, and the programming pins share pins with high-speed USB! The
+          CH32V307VCT6 separates the programming pins from the 480 Mbps USB pins and provides an <strong>8-bit parallel
+            memory bus</strong>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>12V USB-C Power</strong></td>
+        <td>WCH CH224A<br />(10-pin ESSOP)</td>
+        <td>Standard 5.5×2.1 mm through-hole barrel jack</td>
+        <td>Reusing the same USB-C connector on J6 avoided extra factory part-loading fees and saved $2.33 over a
+          hand-soldered barrel jack. It asks a USB-C power adapter for 12 V (or 9 V as a fallback—both well inside
+          FireWire's 8–30 V power spec), kept completely separate from the 5 V logic.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<hr />
+
+<section id="mcp-stack">
+  <h2>3. The harness</h2>
+
+  <p> As things stand in the agentic work ecosystem, capabilities are still sorted into compilations called "software". As historians of the 2010s will note, this often led to areas where said software was deficient. 
+  </p>
+
+  <p> Most of the work was done by parallel agents (aka swarms) that would check at the end of a turn if the current parts on the board in a design were included in a BOM listing of our current provider (PcbWay), and if not, or there was limited stock, would suggest another part
+  </p>
+
+  <p> Deterministic script-based checkers including <code>verify_rtl.py</code> and others verified that pinouts matched our verilog code. Scripts like these will be important for a future where chain-of-custody in software driven hardware can be more complete, allowing the physical and ephemeral to be bound by a sinew of truth. 
+  </p>
+
+  <p> I also built price-checking tools using my browser's cookies to be able to get a new quote for work at the ends of turns to ensure the projected cost and actual costs lined up    
+  </p>
+
+  <p> Aside from proprietary tools, KiCad's internal tools and Freerouting did heavy lifting in assisting design, as well as the model's vision tools with critics to ensure parts weren't installed in illogical orientations.
+  </p>
+
+</section>
+
+<hr />
+
+<section id="three-boards">
+  <h2>4. Progression of experiments</h2>
+
+  <p>In between turns designing this board, I was also able to talk with other agents designing or determining practicality of FPGA-to-MCU communication speeds and candidate viability for chip selection. I started off with a simpler board which would have just been the mechanical firewire interfaces and PHYs assuming the modularity granted there would save cost later if I decided to switch out how my stack worked. I was luckily able to come to a cost and signal quality conclusion that it would be cheaper and less risky to keep the signal path from the phy to the usb on-board and forego using the premade MCU dev board and fpga. 
+  </p>
+  <p>In the future it would be interesting to see more manufacturers try their hands at castellated bonding between boards to allow for a modularity similar to one that has offered the software industry the great luxury of lower switching costs. I'd like to experiment this myself in later iterations of this board, though as you can see with the great pains taken not to use through-hole vias and provide the correct (and cleanest) voltages to all components, I didn't want to leave anything to chance.
+  </p>
+
+  <figure class="abi-figure">
+    <a href="assets/fig03_three_boards_evolution.png" target="_blank" rel="noopener">
+      <img src="assets/fig03_three_boards_evolution.png"
+        alt="True 1:1 millimeter scale top-down 3D renders of fw_phy_breakout on the left, fw_phy_breakout_edge in the center, and fw_phy_integrated on the right" />
+    </a>
+    <figcaption>The three iterations, across which you can see design decisions like the stronger focus on SMT components and inclusion of FPGA/MCU at the end
+    </figcaption>
+  </figure>
+
+  <p> You may notice the strange-looking board edge connectors, given my risk aversion in the project that may seem a strange inclusion but I assure you it was for a reason: given their legacy status (and molex brand name) two Firewire connectors cost more than the FireWire transceiver and microcontroller combined. Additionally, including them would have incurred a 4-layer micro-drill surcharge that I felt was unwarranted.</p>
+
+  <p>Luckily, Molex publishes detailed mechanical drawings on the internet, so in a fit of folly, I instructed the model to create an edge connector that provided an identical structure with some additions to better retain the connector that need to be considered given its flat nature while reducing the total number of trace segments by 118.
+  </p>
+
+  <p>We also included several configurable jumpers like JP3 and SJ1/SJ3/SJ4 that when closed allow the entire board to run off a single USB-C cable on J9 out of the box when used with self-powered cameras like the Sony HVR-S270U, so we can test different configurations for rev2 using only an xacto knife.
+  </p>
+
+  <figure class="abi-figure">
+    <a href="assets/fig05_four_layer_stackup.png" target="_blank" rel="noopener">
+      <img src="assets/fig05_four_layer_stackup.png"
+        alt="2x2 matrix of the four copper layers of fw_phy_integrated: F.Cu top-left, In1.Cu top-right, In2.Cu bottom-left, and B.Cu bottom-right" />
+    </a>
+    <figcaption>The four layers of copper in our board.</figcaption>
+  </figure>
+</section>
+
+<hr />
+
+<section id="adversarial-audits">
+  <h2>5. Issues caught by our "Judge" Subagents</h2>
+
+  <figure class="abi-figure">
+    <a href="assets/fig06_edge_tongue_cnc_chirality.svg" target="_blank" rel="noopener">
+      <img src="assets/fig06_edge_tongue_cnc_chirality.svg"
+        alt="Left: extracted J1 PCB-edge tongue contour showing incorrect width. Right: end-on cross section showing  improper chiral reflection and corrected mating chirality." />
+    </a>
+    <figcaption>Left: Check agents caught an issue with the board CNC that would have made it impossible to manufacture with our provider. Right: Check agents caught that the board layering would have caused a short in one of our firewire edge connectors. 
+    </figcaption>
+  </figure>
+
+  <ol>
+    <li>At first in our Firewire edge connector, pins 1 and 2 (power and ground) sat on the top edge and pins 5 and 6 (TPA data) sat on the bottom edge, the connector was improperly flipped which would have sent 12 V bus power straight into the TPA- data pin freeing the TI transceiver of its magic smoke, flipping the connector would do the same. After being caught, positive data lines will be routed on the top layer while negative lines be on the bottom layer.
+    </li>
+    <li>
+      Several cases of headers and plugs facing inwards were encountered. I am not sure why this is so common, but dealing with it was an affair reminiscent of the three stooges.
+    </li>
+    <li>In adapting the first board to the fully integrated design, the high-speed clock input pin of the iCEBreaker FPGA was not connected.
+    </li>
+    <li>The millability subagent caught an incorrect calculation between the factory's standard 2.0 mm milling bit and a 1.56 mm narrow corner at the base of the tongue slot would have been ignored and prevented a 9.0 mm FireWire plug from pushing in far enough to latch, removing the pinch allowed us to reach full depth.
+    </li>
+    <li>A 1 kΩ resistor (R41) and red LED (D5) were connected to an open-drain status pin pulled up by a 10 kΩ resistor and passed KiCad's electrical checks without a warning. Silently, a voltage divider that capped the
+      configuration-done signal at 1.80 V, lower than a healthy 2.00V. Swapping the 1 kΩ and
+      10 kΩ resistors raised the voltage to 3.18 V.
+    </li>
+    <li>KiCad's standard footprints and the
+      factory's pick-and-place machines disagree on where "0 degrees" and the center point sit on several packages.
+      Sending the raw KiCad placement file would have soldered the surge-protector and voltage regulator chips backwards and rotated the microcontroller by 90°, and placed both left-edge USB-C ports 1.57 mm inward off their solder pads. This was caught by a visual inspection agent.
+    </li>
+    <li>
+      Before switching from JLC to PCBway, we chose the organic copper coating (OSP), then they bumped the order from $8 "Economy" into the "Standard" tier, increasing price by $66.20. Switching back to leaded brought base price right back down to $8.00 (not to mention a leaded solder is more durable). This was caught by a price-check agent</li>
+    </li>
+    <li>Big shock, our TI FireWire transceiver chip was out of stock at LCSC, no doubt due to its advanced age. A BOM agent luckily found a way to get two of the TI chips for $4.03 each rather than the higher prices that would have been needed to import them from Rochester Electronics in Massachusets. This required a conversation with our agent at PCBway, this was quick but required an email confirmation with our service team, ideally this could be incorporated into an automatic grading system rather than something raised that introduces further latency. 
+      <img src="assets/firewire_question.png"
+        alt="a screenshot of an email requiring confirmation for a legacy part being considered" />
+    </li>
+  </ol>
+</section>
+
+<hr />
+
+<section id="routing-and-parity">
+  <h2>6. Asymmetric goals bridged by software</h2>
+
+  <p>In another example of an external constraint achieved by scripting, I desired to have this board have its inputs and outputs on opposing sides in order to improve cable management, but this caused issues with routing that the default solver could not handle. Therefore I tasked an agent with using an A* solver to rewrite the most efficient paths that would fit this constraint. A separate helper script automatically dropped 0.30 mm ground vias into any isolated pockets</p>
+
+  <figure class="abi-figure">
+    <a href="assets/fig08_hybrid_routing_and_parity.svg" target="_blank" rel="noopener">
+      <img src="assets/fig08_hybrid_routing_and_parity.svg"
+        alt="Extracted PCB track map of fw_phy_integrated showing preserved orange 400 Mbps differential pairs, green core FSMC and SPI buses, and blue Python 0.1 mm A-star relocated West-edge tracks" />
+    </a>
+    <figcaption>Trace map exported directly from KiCad. Blue traces are the ones that were relocated.</figcaption>
+  </figure>
+
+  <p> The same happened in the other direction: Pin 93 (PB7) served as both the 480 Mbps USB D+ data line and the parallel memory bus's default address-latch signal. Disabling the address-latch in the config register stopped FPGA reads corrupting our USB packets. Further evidence we need a strong and bidirectional bond of truth between hardware and software in the chain of custody. Our simulation was able to confirm that the FPGA sends its hardware acknowledgment in under 0.15 microseconds with this out of the way.
+  </p>
+
+</section>
+
+<hr />
+
+<section id="factory-qa">
+  <h2>7. Computer Vision quality control</h2>
+
+  <figure class="abi-figure">
+    <a href="assets/fig09_silkscreen_logo_closeup.png" target="_blank" rel="noopener">
+      <img src="assets/fig09_silkscreen_logo_closeup.png"
+        alt="Side-by-side closeup comparing the KiCad vector silkscreen and copper plot on the left with the manufactured PCB macro photograph on the right" />
+    </a>
+    <figcaption>KiCad preview showing the board's icon graphic in preview and reality</figcaption>
+  </figure>
+
+  <figure class="abi-figure">
+    <a href="assets/fig10_factory_boardshots_full.png" target="_blank" rel="noopener">
+      <img src="assets/fig10_factory_boardshots_full.png"
+        alt="Front and rear pre-shipment macro photographs of the turnkey-assembled burningbridge Rev 1 PCB" />
+    </a>
+    <figcaption>Pre-shipment inspection photos from the PCBWay assembly line. The lighting was good, however the quality of the photos left something to be desired.
+    </figcaption>
+  </figure>
+
+  <h3>Lining Up KiCad Renders Against Factory Photos</h3>
+  <p>PCBway sent us some boardshots via email before they shipped them, and while they were alright, there were several points where the quality of the cameras they used left something to be desired. Their lighting was fine but the objectionable resolution and lack of zoom provided again could be improved if they had perhaps used a linear bed scanner or simply a higher resolution camera with the board mounted on-axis. On our end we were at least able to get a high quality export of our board rendering from our kicad generation that could be matched to the off-axis photo they gave us for pad checking. 
+  </p>
+
+  <figure class="abi-figure">
+    <a href="assets/fig11_cv_qa_bridge_detection.png" target="_blank" rel="noopener">
+      <img src="assets/fig11_cv_qa_bridge_detection.png"
+        alt="2x2 zoomed computer-vision QA matrix comparing 90-degree CCW KiCad reference crops on the left against 6x factory macro crops on the right" />
+    </a>
+    <figcaption>comparison of rotated KiCad renders against 6× zoomed factory photos.
+    </figcaption>
+  </figure>
+
+  <p>This section is in-progress, pending the reception of the boards in question, an agent flagged potential contact points that would cause an immediate short of the power supply directly to ground. We were able to get these joints double checked but it would have given me more comfort if I could have acted on more solid priors</p>
+</section>
+
+<hr />
+
+<section id="cost-and-next">
+  <h2>8. Takeaways</h2>
+
+  <ul>
+    <li>Agents benefit from strong version control and solid background information, keeping data like provider-available BOM cached locally and readily available by tools, as well as full version history with reasoning behind reversions made the process much smoother.</li>
+    <li>Like many frontier tasks, validation with subagents (even smaller ones) greatly contributed to the quality of the product and caught several meaningful bugs. A <a href="https://arxiv.org/abs/2609.37725">CLM</a> harness was also used as it was noted in prior CAD tasks to reduce agent confusion when dealing with large data churn in sessions where you need to have a holistic view but only momentarily.</li>
+    <li>Use verifier scripts and keep the chain of custody and purpose intact. It may seem a instrumentalizing viewpoint, but this hardware is meant to further an end in the domain of software, that is where the project lives and dies. Every agent needs a central source of "why" and "how": pinouts and who expects them to change, reasoning why ports are in a particular place or silkscreens are applied on one GPIO but not another. One good example of poor direction is with the SMD 24.576 MHz oscillator. As you can see in older designs we originally used a through-hole component that was removed for routing simplicity and component complexity. The model should have removed that legacy footprint but because there was no percieved direct negative outcome and it rationalized it as a potential backup if the clock came incorrect from the factory (likely not the case), it was kept despite serving no purpose.
+    </li>
+    <li>In this iteration, we were very cautious trying to borrow techniques I had seen in other rev 1 pcbs like adding debug probes and critical part substitution slots where possible, next time we can afford not to do that
+    </li>
+  </ul>
+
+  <h3>What's up next?</h3>
+  <ol>
+    <li>Ensure there are no bridged pads or improperly rotated ICs in-person
+    </li>
+    <li>Run all test programs for the onboard fpga/MCU to ensure bandwidth tolerances match reality
+    </li>
+    <li>Test mechanical latches on firewire edge connectors (these will use real molex connectors on v2, so this board won't have many insertion cycles to wear them down)</li>
+    <li>Flash the CH32V307 microcontroller over its programming header, have it stream the FPGA image over SPI, confirm the configuration-done LED lights up and read the FireWire chip's status registers.
+    </li>
+    <li>Loopback test with firewire 400 - board - 400 to ensure speeds and bandwidths in-spec</li>
+    <li>25 Mbps HDV Capture and Camera Control, verify sub-0.15-microsecond ACKs on camera play/rewind commands, and host-side USBDriverKit driver works with ASFireWire.</li>
+  </ol>
+</section>
